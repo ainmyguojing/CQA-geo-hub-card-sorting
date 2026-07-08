@@ -495,7 +495,7 @@ h1 {
     <div class="card" data-card="sort" draggable="true">
       <div class="card-header">
         <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="18" x2="12" y2="18"/></svg>
-        <div class="card-title">Sort</div>
+        <div class="card-title">Feed Control</div>
       </div>
       <div class="card-desc">Reorder the feed: 'For me' (personalized), 'Popular,' 'New,' or 'Trendy.'</div>
     </div>
@@ -506,6 +506,22 @@ h1 {
         <div class="card-title">Change location</div>
       </div>
       <div class="card-desc">Switch to see questions from a different area, neighborhood, or city.</div>
+    </div>
+
+    <div class="card" data-card="answer-filter" draggable="true">
+      <div class="card-header">
+        <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="13" x2="13" y2="13"/></svg>
+        <div class="card-title">Answer number filter</div>
+      </div>
+      <div class="card-desc">Filter by answer count: 'No answers' or '>10 answers.'</div>
+    </div>
+
+    <div class="card" data-card="sort-recency" draggable="true">
+      <div class="card-header">
+        <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12l7-7 7 7"/><line x1="4" y1="20" x2="20" y2="20"/></svg>
+        <div class="card-title">Sort</div>
+      </div>
+      <div class="card-desc">Sort by recency or answer volume.</div>
     </div>
   </div>
 
@@ -659,9 +675,10 @@ function updateHistoryButtons() {
 // Save initial state
 saveState();
 
-// Drag system
-cards.forEach(card => {
-  card.addEventListener('pointerdown', startDrag);
+// Drag system (event delegation for all cards)
+document.addEventListener('pointerdown', (e) => {
+  const card = e.target.closest('.card');
+  if (card && !card.classList.contains('drag-ghost')) startDrag(e);
 });
 
 function startDrag(e) {
@@ -856,13 +873,13 @@ function updateZoneState(zone) {
 }
 
 function resetAll() {
-  cards.forEach(card => {
+  document.querySelectorAll('.card').forEach(card => {
     card.style.opacity = '1';
     card.classList.remove('dragging');
     tray.appendChild(card);
   });
   zones.forEach(z => {
-    z.classList.remove('visible', 'highlight', 'has-cards');
+    z.classList.remove('visible', 'highlight', 'has-cards', 'full');
   });
   removeAllIndicators();
   saveState();
